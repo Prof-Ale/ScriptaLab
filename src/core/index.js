@@ -39,6 +39,7 @@ import {
 import {
   PTBR_RULES_VERSION, PT_REGISTROS, PT_REGRAS, PT_SEVERIDADES, trechosProtegidos, analisarPortugues, propostasPortugues, resumoPortugues,
 } from "./ptRevisor.js";
+import { SERVICE_CATALOG, buildServicePlan, applyServicePlan, serviceReportMarkdown, outputBaseName } from "./serviceFlow.js";
 import {
   PT_SUGGESTION_SCHEMA, PT_CATEGORIES, buildPtPrompt, validatePtResponse, parsePtResponse, ptSuggestionsToProposals, createPtReviewSession,
 } from "./ptAiBridge.js";
@@ -59,6 +60,7 @@ export {
   SPELL_FORMAT, hash2, packBloom, readBloom, createSpellChecker, findMisspellings,
   PTBR_RULES_VERSION, PT_REGISTROS, PT_REGRAS, PT_SEVERIDADES, trechosProtegidos, analisarPortugues, propostasPortugues, resumoPortugues,
   PT_SUGGESTION_SCHEMA, PT_CATEGORIES, buildPtPrompt, validatePtResponse, parsePtResponse, ptSuggestionsToProposals, createPtReviewSession,
+  SERVICE_CATALOG, buildServicePlan, applyServicePlan, serviceReportMarkdown, outputBaseName,
   createAuditWorkerClient, AUDIT_WORKER_PROTOCOL,
   ABNT10520_RULES_VERSION, ABNT6023_RULES_VERSION, STYLOMETRY_RULES_VERSION,
 };
@@ -80,6 +82,7 @@ export const ScriptaCore = {
   SPELL_FORMAT, hash2, packBloom, readBloom, createSpellChecker, findMisspellings,
   PTBR_RULES_VERSION, PT_REGISTROS, PT_REGRAS, PT_SEVERIDADES, trechosProtegidos, analisarPortugues, propostasPortugues, resumoPortugues,
   PT_SUGGESTION_SCHEMA, PT_CATEGORIES, buildPtPrompt, validatePtResponse, parsePtResponse, ptSuggestionsToProposals, createPtReviewSession,
+  SERVICE_CATALOG, buildServicePlan, applyServicePlan, serviceReportMarkdown, outputBaseName,
   createAuditWorkerClient, AUDIT_WORKER_PROTOCOL,
   ABNT10520_RULES_VERSION, ABNT6023_RULES_VERSION, STYLOMETRY_RULES_VERSION,
 };
