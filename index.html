@@ -1227,7 +1227,7 @@ async function processFile(file){
       const pdf = await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()), isEvalSupported:false}).promise;
       for(let i=1;i<=pdf.numPages;i++){ const c = await (await pdf.getPage(i)).getTextContent(); t += c.items.map(x=>x.str).join(" ") + "\n\n"; }
     }
-    box.value = t; sourceFileName=file.name; servicePlan=null; cleanText=""; $("btnDiag").disabled = false; $("btnRunServices").disabled=false; diagDone=false;
+    box.value = t; sourceFileName=file.name; resetServiceUI("Arquivo novo carregado — nenhum serviço executado."); $("btnDiag").disabled = false; $("btnRunServices").disabled=false; diagDone=false;
     updateCounters(); updateStepper(); renderServiceCatalog(); switchTab("editor");
     setStatus(`"${file.name}" carregado — ${C.countWords(t)} palavras, ${t.length} caracteres. Clique em "Executar diagnóstico".`,"ok");
   }catch(err){ box.value = previous; updateCounters(); setStatus("Erro na extração: "+err.message,"err"); }
@@ -1236,8 +1236,16 @@ async function handleFileUpload(ev){
   const file = ev.target.files[0]; ev.target.value = "";
   await processFile(file);
 }
+function resetServiceUI(message){
+ servicePlan=null; cleanText="";
+ if($("serviceSummary"))$("serviceSummary").textContent=message||"Nenhum serviço executado.";
+ if($("serviceReports"))$("serviceReports").innerHTML="";
+ if($("serviceDiff"))$("serviceDiff").innerHTML="";
+ for(const id of ["btnAcceptServices","btnApplyServices","btnDownloadReport","btnDownloadDocx2","btnDownloadTxt","btnDownloadMd"]){const el=$(id); if(el)el.disabled=true;}
+}
 function markDirty(){
   const v=$("raw").value;
+  if(servicePlan && v!==servicePlan.sourceText) resetServiceUI("Texto editado — plano de serviços invalidado. Execute os serviços novamente.");
   $("btnDiag").disabled = !v.trim(); if($("btnRunServices")) $("btnRunServices").disabled=!v.trim();
   if(diagDone && !v.trim()) diagDone=false;
   updateCounters(); updateStepper();
@@ -1841,6 +1849,13 @@ async function exportToDocx(){
   await loadLib("docx").catch(()=>{ setStatus("A biblioteca de exportação (docx) não carregou. Verifique a conexão e recarregue a página.","err"); });
   if(!window.docx) return;
   const {Document,Packer,Paragraph,TextRun,Header,PageNumber,AlignmentType,convertMillimetersToTwip:mm} = window.docx;
+  const formatted = !servicePlan || servicePlan.formatted;
+  if(!formatted){
+    const plain=new Document({sections:[{children:paras(cleanText).map(p=>new Paragraph({children:[new TextRun({text:p})]}))}]});
+    const url0=URL.createObjectURL(await Packer.toBlob(plain));
+    const a0=document.createElement("a");a0.href=url0;a0.download=`${C.outputBaseName(sourceFileName)}-scriptalab.docx`;a0.click();URL.revokeObjectURL(url0);
+    setStatus("DOCX gerado sem formatação ABNT/IES (serviço de formatação não selecionado).","ok");return;
+  }
   const T = profile.typo, L = profile.lq, M = profile.margins;
   let inRefs = false;
   const children = paras(cleanText).map(p=>{
@@ -2219,8 +2234,8 @@ function renderServicePlan(){
  $("serviceDiff").innerHTML=servicePlan.session.proposals.map(p=>`<div class="diff-item" data-status="${p.status}"><div><div class="diff-meta">${escapeHtml(p.service||"")} · ${escapeHtml(p.label)} · <b>${p.status}</b></div><div class="diff-preview"><span class="diff-del">${escapeHtml(formatDiffToken(String(p.before).slice(0,240)))}</span> → <span class="diff-ins">${escapeHtml(formatDiffToken(String(p.after).slice(0,240)))}</span></div></div><div class="diff-item-btns"><button class="btn btn-success btn-sm" onclick="decideService('${p.id}',true)">Aceitar</button><button class="btn btn-quiet btn-sm" onclick="decideService('${p.id}',false)">Rejeitar</button></div></div>`).join("");
  for(const id of ["btnAcceptServices","btnApplyServices","btnDownloadReport"])$(id).disabled=false;
 }
-function decideService(id,ok){servicePlan.session=ok?C.acceptProposal(servicePlan.session,id):C.rejectProposal(servicePlan.session,id);renderServicePlan();}
-function acceptAllServices(){servicePlan.session=C.acceptAllProposals(servicePlan.session);renderServicePlan();}
+function decideService(id,ok){if(!servicePlan)return;servicePlan.session=ok?C.acceptProposal(servicePlan.session,id):C.rejectProposal(servicePlan.session,id);renderServicePlan();}
+function acceptAllServices(){if(!servicePlan)return;servicePlan.session=C.acceptAllProposals(servicePlan.session);renderServicePlan();}
 function applySelectedServices(){
  if(!servicePlan)return; cleanText=C.applyServicePlan(servicePlan); authDone=true;
  $("out").innerHTML=escapeHtml(cleanText); updateCounters(); updateStepper();

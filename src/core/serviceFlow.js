@@ -49,7 +49,7 @@ export function buildServicePlan(text, selected=[], opts={}){
   }
   proposals=nonOverlap(proposals).map((p,i)=>({...p,id:`svc_${i+1}`,status:"pending"}));
   const session=createReviewSession(src,proposals);
-  return {selected:[...sel],session,reports,summary:summarizeSession(session)};
+  return {selected:[...sel],sourceText:src,formatted:sel.has("formatacao"),session,reports,summary:summarizeSession(session)};
 }
 export function applyServicePlan(plan){ return renderSessionText(plan.session); }
 export function serviceReportMarkdown(plan,{fileName="documento",profileId="abnt-padrao-2023"}={}){
