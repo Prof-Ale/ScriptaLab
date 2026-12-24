@@ -2,6 +2,7 @@ import { buildProposals, createReviewSession, renderSessionText, summarizeSessio
 import { propostasPortugues, analisarPortugues, resumoPortugues } from "./ptRevisor.js";
 import { auditReferencesSection, formatReferencesSectionSorted } from "./abnt6023.js";
 import { analyzeStyle } from "./stylometry.js";
+import { detectAiSyntaxPatterns } from "./literaryReview.js";
 import { collectCitations, crossCheckRefs, extractDois } from "./citationAuditor.js";
 import { splitReferences } from "./abnt10520.js";
 
@@ -41,7 +42,12 @@ export function buildServicePlan(text, selected=[], opts={}){
   }
   if(sel.has("estilo")){
     const s=analyzeStyle(src);
-    reports.push({service:"estilo",title:"Estilo e linguagem humana",summary:`${s.sentences?.length||s.totalSentences||0} período(s); ritmo e clichês medidos sem reescrever.`,findings:(s.cliches||[]).slice(0,80).map(c=>({severity:"estilo",category:"cliche",message:"Expressão recorrente/robótica sinalizada para decisão humana.",excerpt:c.text||c.match||String(c)}))});
+    const syn=detectAiSyntaxPatterns(src);
+    const findings=[
+      ...s.matches.slice(0,80).map(c=>({severity:"estilo",category:"cliche",message:`Clichê sinalizado para decisão humana: ${c.label}.`,excerpt:c.text})),
+      ...syn.humanizerFindings.slice(0,80).map(f=>({severity:"estilo",category:f.code,message:`${f.label}. ${f.advice}`,excerpt:f.excerpt})),
+    ];
+    reports.push({service:"estilo",title:"Estilo e linguagem humana",summary:`${s.sentences.length} período(s), ${s.matches.length} clichê(s) e ${syn.humanizerFindings.length} padrão(ões) de linguagem humana sinalizado(s), sem reescrever.`,findings});
   }
   if(sel.has("citacoes")){
     const cits=collectCitations(src), dois=extractDois(src), cross=crossCheckRefs(src);

@@ -3,6 +3,11 @@ import stylometryRules from "./rules/stylometry.json" with { type: "json" };
 
 export const STYLOMETRY_RULES_VERSION = stylometryRules.version;
 
+// Padrões de linguagem humana adaptados do Humanizer (MIT) para pt-BR.
+// Fonte única: rules/stylometry.json. Só sinalizam, nunca reescrevem.
+export const HUMANIZER_SOURCE = stylometryRules.humanizer?.source || "";
+export const HUMANIZER_PATTERNS = stylometryRules.humanizer?.patterns || [];
+
 // ---------- Segmentação de períodos (PT-BR) ----------
 export const ABBR = new Set(stylometryRules.abbreviations);
 

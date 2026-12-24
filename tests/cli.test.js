@@ -66,10 +66,10 @@ test("cli regras e versao", async () => {
   const r = JSON.parse(regras);
   assert.equal(r.abnt10520, 1);
   assert.equal(r.abnt6023, 1);
-  assert.equal(r.stylometry, 1);
-  assert.match(r.pacote, /@scriptalab\/core@0\.4\.0/);
+  assert.equal(r.stylometry, 2);
+  assert.match(r.pacote, /@scriptalab\/core@0\.5\.0/);
   const { stdout: versao } = await cli(["versao"]);
-  assert.match(versao, /@scriptalab\/core 0\.4\.0/);
+  assert.match(versao, /@scriptalab\/core 0\.5\.0/);
 });
 
 test("cli portugues: relatório em texto, JSON e ortografia offline", async () => {
