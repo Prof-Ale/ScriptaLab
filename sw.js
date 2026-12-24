@@ -37,7 +37,7 @@
  */
 'use strict';
 
-const APP_VERSION = '0.4.0';
+const APP_VERSION = '0.5.0';
 const CACHE_NAME = 'scriptalab-v' + APP_VERSION;
 
 const APP_SHELL = [

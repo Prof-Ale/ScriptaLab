@@ -1551,10 +1551,14 @@ function renderDeepSyntax(text){
   box.hidden = false;
   const alertsHtml = syn.alerts.length
     ? syn.alerts.map(a=>`<div class="m-note">⚠️ <b>${escapeHtml(a.code)}:</b> ${escapeHtml(a.message)}</div>`).join("")
-    : `<div class="m-note" style="color:var(--ok)">✓ Nenhum padrão sintático repetitivo de IA (tríades excessivas, listas **Rótulo:**, parágrafos gêmeos ou aberturas repetidas) detectado.</div>`;
+    : `<div class="m-note" style="color:var(--ok)">✓ Nenhum padrão sintático repetitivo de IA (tríades excessivas, listas **Rótulo:**, parágrafos gêmeos, aberturas repetidas ou padrões de linguagem humana) detectado.</div>`;
+  const humanizerHtml = syn.humanizerFindings.length
+    ? `<div class="diff-title" style="margin:10px 0 6px">Padrões de linguagem humana (só sinaliza, decisão sua)</div>` +
+      syn.humanizerFindings.slice(0,12).map(f=>`<div class="m-note"><b>${escapeHtml(f.label)}:</b> “${escapeHtml(f.excerpt)}”<br><span class="hint">${escapeHtml(f.advice)}</span></div>`).join("")
+    : "";
   box.innerHTML = `<div class="diff-title" style="margin-bottom:6px">Estilometria profunda e diversidade lexical</div>
-    <div class="diff-summary" style="margin-bottom:8px">Tríades: ${syn.triadsCount} · Listas **Rótulo:**: ${syn.boldColonListCount} · Sequências de parágrafos gêmeos: ${syn.twinParagraphRuns} · Aberturas repetidas: ${syn.repeatedOpeners.length} · TTR: ${syn.lexicalDiversity.ttr} · Guiraud: ${syn.lexicalDiversity.guiraud}</div>
-    ${alertsHtml}`;
+    <div class="diff-summary" style="margin-bottom:8px">Tríades: ${syn.triadsCount} · Listas **Rótulo:**: ${syn.boldColonListCount} · Sequências de parágrafos gêmeos: ${syn.twinParagraphRuns} · Aberturas repetidas: ${syn.repeatedOpeners.length} · Padrões de linguagem humana: ${syn.humanizerFindings.length} · TTR: ${syn.lexicalDiversity.ttr} · Guiraud: ${syn.lexicalDiversity.guiraud}</div>
+    ${alertsHtml}${humanizerHtml}`;
 }
 function updateVoiceComparison(text){
   const box = $("voiceComparisonBox"); if(!box) return;

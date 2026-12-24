@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "abbreviations": [
     "p", "pp", "v", "vol", "n", "nº", "no", "ed", "dr", "dra", "prof", "profa",
     "sr", "sra", "fig", "tab", "cap", "art", "etc", "cf", "ex", "obs", "org",
@@ -32,5 +32,47 @@
     { "id": "navegar-complexidades", "label": "Navegar pelas complexidades", "pattern": "navegar\\s+(?:pel[ao]s?|n[ao]s?)\\s+complexidades?", "alt": ["Prefira “lidar com”, “enfrentar”"] },
     { "id": "em-suma", "label": "Em suma", "pattern": "em\\s+suma", "alt": ["Conectivo legítimo; atenção à repetição"] },
     { "id": "crucial-destacar", "label": "Crucial destacar", "pattern": "(?:é\\s+)?crucial\\s+(?:destacar|ressaltar|notar)", "alt": ["Afirme a ideia sem o prefixo"] }
-  ]
+  ],
+  "humanizer": {
+    "source": "Taxonomia adaptada de blader/humanizer 5.0.2 (MIT, https://github.com/blader/humanizer), reescrita para pt-BR acadêmico. Só sinaliza: nunca reescreve, nunca acrescenta fatos, respeita trechos protegidos.",
+    "patterns": [
+      { "code": "STAGED_CONTRAST", "label": "Contraste encenado", "alertFrom": 1,
+        "advice": "Afirme o segundo lado diretamente, se o primeiro não informa nada ao leitor.",
+        "regexes": [
+          "não\\s+se\\s+trata\\s+(?:apenas|só|somente)?\\s*de\\s+[^.!?;]{1,120}?,\\s*mas\\s+(?:sim\\s+)?(?:de\\s+)?",
+          "não\\s+(?:é|são|foi|foram)\\s+(?:uma\\s+questão|um\\s+problema|um\\s+caso)\\s+de\\s+[^.!?;]{1,80}?,\\s*e\\s+sim\\s+(?:de\\s+)?",
+          "não\\s+(?:é|são|foi|foram)\\s+[^.!?;,]{1,60}?,\\s*e\\s+sim\\b"
+        ] },
+      { "code": "CHATBOT_RESIDUE", "label": "Resíduo de chatbot", "alertFrom": 1,
+        "advice": "Apague a moldura da conversa e deixe só o conteúdo.",
+        "regexes": [
+          "(?:ótima|excelente|boa)\\s+pergunta\\s*!",
+          "espero\\s+(?:ter\\s+ajudado|que\\s+isso\\s+ajude)",
+          "quer\\s+que\\s+eu\\s+(?:aprofunde|detalhe|continue|explique|desenvolva)",
+          "posso\\s+ajudar\\s+(?:com|em)\\s+mais\\s+alguma\\s+coisa",
+          "como\\s+(?:um\\s+)?modelo\\s+de\\s+linguagem",
+          "como\\s+(?:uma\\s+)?ia\\s*,?\\s*não\\s+(?:tenho|posso|consigo)",
+          "(?:até\\s+)?(?:a\\s+minha\\s+)?data\\s+de\\s+corte",
+          "meu\\s+conhecimento\\s+(?:vai|foi\\s+atualizado)\\s+até"
+        ] },
+      { "code": "PUNCHLINE_CLOSER", "label": "Frase de efeito no fechamento", "alertFrom": 2,
+        "advice": "Se a última frase só nomeia a lição, termine no fato ou na consequência concreta.",
+        "sentenceStarters": [
+          "isso\\s+(?:mostra|evidencia|revela|prova|demonstra)\\s+que",
+          "no\\s+fim\\s+das\\s+contas",
+          "em\\s+última\\s+análise",
+          "é\\s+assim\\s+que",
+          "e\\s+é\\s+isso\\s+que\\s+(?:faz|torna|define)",
+          "no\\s+final\\s*,?\\s+o\\s+que\\s+(?:importa|conta)\\s+é",
+          "essa\\s+é\\s+a\\s+(?:verdadeira|real)\\s+(?:lição|essência|beleza|força)"
+        ] },
+      { "code": "VAGUE_AUTHORITY", "label": "Autoridade vaga sem fonte", "alertFrom": 1,
+        "advice": "Nomeie a fonte e o que ela disse, com citação, ou retire o apelo.",
+        "subjects": ["especialistas", "pesquisadores", "cientistas", "estudiosos", "pesquisas", "estudos", "a\\s+literatura", "a\\s+ciência"],
+        "verbs": ["afirmam", "apontam", "indicam", "mostram", "revelam", "sugerem", "defendem", "comprovam", "dizem", "relatam", "afirma", "aponta", "indica", "mostra", "revela", "sugere", "defende", "comprova", "diz"] },
+      { "code": "EM_DASH_EXCESS", "label": "Travessão como conector universal", "alertFrom": 1,
+        "advice": "Troque parte dos travessões por vírgula, dois-pontos ou frase curta. Diálogo e um inciso isolado não são sinalizados.",
+        "sentenceMin": 3, "paragraphMin": 5 }
+    ]
+  }
 }

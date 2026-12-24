@@ -36,5 +36,5 @@ test("corpus dourado: o núcleo devolve exatamente o esperado", () => {
 test("corpus dourado: versões das regras estão travadas", () => {
   assert.equal(K.ABNT10520_RULES_VERSION, 1);
   assert.equal(K.ABNT6023_RULES_VERSION, 1);
-  assert.equal(K.STYLOMETRY_RULES_VERSION, 1);
+  assert.equal(K.STYLOMETRY_RULES_VERSION, 2);
 });
